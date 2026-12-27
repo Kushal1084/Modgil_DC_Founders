@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Modgil DC Founders — Connect Founders &amp; Investors Across India</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17">'defer'</script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js">'defer'</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <meta name="google-site-verification" content="Rpy6c82wjGxwOSyvInsYeGTeOFKNTu2fK6U3z1QOtlE" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,6 +57,34 @@
     @media (max-width: 640px) {
       .hero-title { font-size: 1.95rem; line-height: 1.2; }
     }
+    .pitch-watermark-wrap {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pitch-watermark-grid {
+      position: absolute;
+      inset: -40%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      transform: rotate(-22deg);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.085;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #0f172a;
+      text-transform: uppercase;
+      align-items: center;
+      justify-items: center;
+    }
+    .pitch-watermark-content {
+      position: relative;
+      z-index: 2;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -67,11 +96,8 @@
   <header class="glass-nav sticky top-0 z-40 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Brand -->
-      <img src="https://raw.githubusercontent.com/Kushal1084/Modgil_DC_Founders/main/1798041966140.png" alt="Logo" class="h-8 w-8 rounded-full object-cover">
       <button type="button" data-view="discover" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-slate-900 flex items-center justify-center shadow-sm">
-          <i data-lucide="rocket" class="w-5 h-5 text-white"></i>
-        </div>
+        <img src="https://raw.githubusercontent.com/Kushal1084/Modgil_DC_Founders/main/1798041966140.png" alt="Modgil DC Founders Logo" class="w-9 h-9 rounded-xl object-cover shadow-sm border border-slate-200" />
         <div class="leading-tight">
           <span class="font-extrabold text-lg tracking-tight text-slate-900" id="brand-name-el">Modgil DC Founders</span>
           <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-indigo-600">Connect • Fund • Grow</span>
@@ -100,14 +126,18 @@
         </button>
 
         <!-- Post Idea Button -->
-        <button type="button" id="btn-open-post" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+        <button type="button" id="btn-open-post" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="hidden sm:inline" data-i18n="btn_post_idea">Post Idea</span>
+          <span data-i18n="btn_post_idea">Post Idea</span>
         </button>
 
-        <!-- Auth Button -->
-        <button type="button" id="btn-auth" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold transition">
-          <i data-lucide="user" class="w-4 h-4"></i>
+        <!-- Separate Register & Login Buttons (Always Visible!) -->
+        <button type="button" id="btn-register-nav" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] sm:text-sm font-semibold transition">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span data-i18n="btn_register">Register</span>
+        </button>
+        <button type="button" id="btn-auth" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[11px] sm:text-sm font-semibold transition">
+          <i data-lucide="user" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
           <span id="auth-btn-label" data-i18n="btn_login">Login</span>
         </button>
 
@@ -124,10 +154,11 @@
       <button type="button" data-view="pricing" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100" data-i18n="nav_pricing">Plans &amp; Pricing</button>
       <button type="button" data-view="dashboard" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100" data-i18n="nav_dashboard">My Dashboard</button>
       <button type="button" data-view="how" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100" data-i18n="nav_how">How It Works</button>
-      <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
-        <button type="button" id="btn-auth-mobile" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-800 text-center" data-i18n="btn_login">Login</button>
-        <button type="button" data-view="pricing" id="plan-pill-mobile" class="flex-1 px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 text-center">Free Plan</button>
+      <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+        <button type="button" id="btn-auth-mobile" class="px-3 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-800 text-center" data-i18n="btn_login">Login</button>
+        <button type="button" id="btn-register-mobile" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold text-center" data-i18n="btn_register">Register</button>
       </div>
+      <button type="button" data-view="pricing" id="plan-pill-mobile" class="w-full px-3 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 text-center">Free Plan</button>
     </div>
   </header>
 
@@ -275,13 +306,13 @@
               <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i>
             </div>
             <h3 class="text-xl font-bold text-slate-900 mb-1" data-i18n="plan_trial_name">Single Idea Unlock</h3>
-            <p class="text-xs text-slate-500 mb-5" data-i18n="plan_trial_desc">Just want to try the platform once? Unlock any 1 idea completely.</p>
+            <p class="text-xs text-slate-500 mb-5" data-i18n="plan_trial_desc">One-time trial: either Post 1 idea OR Unlock 1 full pitch & contact.</p>
             <div class="flex items-baseline gap-1 mb-6">
               <span class="text-4xl font-extrabold text-slate-900">₹99</span>
               <span class="text-sm text-slate-500 font-medium">/ one-time</span>
             </div>
             <ul class="space-y-3 text-sm text-slate-700 mb-8 flex-1">
-              <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i><span>Unlock <strong>1 full business pitch</strong></span></li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i><span><strong>Post 1 idea</strong> OR <strong>Unlock 1 full pitch</strong></span></li>
               <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i><span>Reveal Founder phone, email &amp; WhatsApp</span></li>
               <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i><span>Send direct inquiry message</span></li>
               <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i><span>No monthly auto-renewal</span></li>
@@ -351,10 +382,10 @@
             </div>
             <div>
               <h4 class="font-bold text-slate-900 text-sm">Need help paying via UPI or activating your plan?</h4>
-              <p class="text-xs text-slate-600">Message our support directly on WhatsApp: <strong>+91 8091217265</strong></p>
+              <p class="text-xs text-slate-600">Owned &amp; managed by <strong>Kushal Sharma</strong> • WhatsApp: <strong>+91 8091217265</strong></p>
             </div>
           </div>
-          <a href="https://wa.me/918091217265?text=Hi%20Modgil DC Founders%2C%20I%20want%20to%20activate%20my%20subscription%20plan." target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap transition inline-flex items-center gap-2">
+          <a href="https://wa.me/918091217265?text=Hi%20Modgil%20DC%20Founders%2C%20I%20want%20to%20activate%20my%20subscription%20plan." target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap transition inline-flex items-center gap-2">
             <i data-lucide="external-link" class="w-4 h-4"></i>
             Chat on WhatsApp
           </a>
@@ -434,6 +465,32 @@
             </div>
           </div>
         </div>
+
+        <!-- Business Ownership & Contact Details (For User Trust & Payment Verification) -->
+        <div class="mt-6 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-4">
+            <i data-lucide="building-2" class="w-5 h-5 text-indigo-600"></i>
+            <span>Business Ownership &amp; Support Details</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Platform Name</div>
+              <div class="font-bold text-slate-900">Modgil DC Founders</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Owner &amp; Founder</div>
+              <div class="font-bold text-slate-900">Kushal Sharma</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">WhatsApp Support</div>
+              <a href="https://wa.me/918091217265" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 hover:underline">+91 8091217265</a>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Operating Region</div>
+              <div class="font-bold text-slate-900">India</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -442,9 +499,9 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-center sm:text-left">
         <span class="font-bold text-slate-900 text-sm">Modgil DC Founders</span>
-        <span>• © 2026 Modgil DC Founders India. All rights reserved.</span>
+        <span>• Owned &amp; Operated by <strong class="text-slate-800">Kushal Sharma</strong> • © 2026 All rights reserved.</span>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4">
         <button type="button" data-view="how" class="hover:text-slate-900 transition">How It Works</button>
@@ -457,7 +514,7 @@
   </footer>
 
   <!-- Floating WhatsApp Button -->
-  <a href="https://wa.me/918091217265?text=Hi%20Modgil DC Founders%20Support%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp" class="fixed bottom-5 right-5 z-40 w-13 h-13 p-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl hover:scale-105 transition flex items-center justify-center">
+  <a href="https://wa.me/918091217265?text=Hi%20Modgil%20DC%20Founders%20Support%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp" class="fixed bottom-5 right-5 z-40 w-13 h-13 p-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl hover:scale-105 transition flex items-center justify-center">
     <i data-lucide="message-circle" class="w-6 h-6"></i>
   </a>
 
@@ -504,6 +561,11 @@
           <span class="shrink mx-3 text-[11px] font-semibold uppercase text-slate-400">Preview / Test Mode</span>
           <div class="flex-grow border-t border-slate-200"></div>
         </div>
+
+        <button type="button" id="btn-switch-trial99" class="hidden w-full py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          Or Try Once for ₹99 (Post 1 Idea OR Unlock 1)
+        </button>
 
         <button type="button" id="btn-demo-activate" class="w-full py-2.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -598,26 +660,48 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: AUTH (LOGIN / SIGNUP) ================= -->
-  <div id="modal-auth" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-6 animate-fade-in">
+  <!-- ================= MODAL: AUTH (LOGIN / REGISTER) ================= -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-6 animate-fade-in my-auto">
       <div class="flex items-start justify-between mb-4">
         <div>
           <h3 class="text-xl font-bold text-slate-900" id="auth-modal-title">Login to Modgil DC Founders</h3>
-          <p class="text-xs text-slate-500">Create your Founder or Investor profile.</p>
+          <p class="text-xs text-slate-500" id="auth-modal-sub">Access your Founder or Investor account.</p>
         </div>
         <button type="button" data-close-modal="modal-auth" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+
+      <div id="auth-mode-tabs" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-4">
+        <button type="button" id="auth-tab-login" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Login</button>
+        <button type="button" id="auth-tab-signup" class="py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition">Register / Sign Up</button>
+      </div>
+
       <form id="auth-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-          <input type="text" id="auth-name" required placeholder="e.g., Rohit Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        <div id="auth-name-wrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+          <input type="text" id="auth-name" placeholder="e.g., Kushal Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-          <input type="email" id="auth-email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Gmail / Email *</label>
+          <input type="email" id="auth-email" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
         </div>
-        <div>
+        <div id="auth-pass-wrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <div class="relative">
+            <input type="password" id="auth-password" required minlength="6" placeholder="Minimum 6 characters" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <button type="button" id="toggle-auth-pass" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Show or hide password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="text-right mt-1" id="forgot-pass-wrap">
+            <button type="button" id="btn-forgot-password" class="text-[11px] font-semibold text-indigo-600 hover:underline">Forgot Password?</button>
+          </div>
+        </div>
+        <div id="auth-confirm-pass-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password *</label>
+          <input type="password" id="auth-confirm-password" minlength="6" placeholder="Re-enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+        <div id="auth-role-wrap">
           <label class="block text-xs font-semibold text-slate-700 mb-1">I am joining as</label>
           <div class="grid grid-cols-2 gap-2">
             <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold cursor-pointer has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700">
@@ -630,8 +714,11 @@
             </label>
           </div>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition mt-2">Continue</button>
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition mt-2">Login</button>
       </form>
+      <p id="auth-switch-hint" class="text-center text-xs text-slate-500 mt-3">
+        New here? <button type="button" id="auth-switch-link" class="text-indigo-600 font-bold hover:underline">Create an account</button>
+      </p>
       <button type="button" id="btn-logout" class="hidden w-full mt-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">Logout</button>
     </div>
   </div>
@@ -641,7 +728,7 @@
        APP_CONFIG — OWNER SETTINGS (CHANGE THESE WHEN YOU GO LIVE)
        1. Brand Name, WhatsApp Number, Plan Prices
        2. Optional Razorpay Payment Links (from dashboard.razorpay.com)
-       3. Optional Supabase URL & Anon Key (from supabase.com)
+       3. Supabase URL & Anon Public Key (from Supabase -> Project Settings -> API)
        ===================================================================== */
     const APP_CONFIG = {
       brandName: "Modgil DC Founders",
@@ -652,7 +739,7 @@
         investor: 499   // Monthly unlimited unlock plan
       },
       razorpayLinks: {
-        trial: "https://rzp.io/rzp/DSx3lAQ3",  
+        trial: "https://rzp.io/rzp/DSx3lAQ3",
         founder: "https://rzp.io/rzp/TFJ8sjev",
         investor: "https://rzp.io/rzp/r89OhWtT"
       },
@@ -672,6 +759,7 @@
         nav_how: "How It Works",
         btn_post_idea: "Post Idea",
         btn_login: "Login",
+        btn_register: "Register",
         hero_badge: "Zero Commission • Direct Founder-Investor Connect",
         hero_title: "Where India's Bold Startup Ideas Meet Real Investors",
         hero_subtitle: "Browse verified business ideas for free. Unlock full pitch decks, revenue plans, and direct founder contacts starting at just ₹99—no middlemen, no heavy commissions.",
@@ -689,7 +777,7 @@
         pricing_sub: "Start small with a ₹99 one-time trial unlock, list your startup idea as a Founder for ₹299/month, or unlock every contact as an Investor for ₹499/month.",
         plan_trial_tag: "One-Time Trial",
         plan_trial_name: "Single Idea Unlock",
-        plan_trial_desc: "Just want to try the platform once? Unlock any 1 idea completely.",
+        plan_trial_desc: "One-time trial: either Post 1 idea OR Unlock 1 full pitch & contact.",
         plan_founder_name: "Founder Pro",
         plan_founder_desc: "Post your startup ideas, keep pitches updated, and receive investor leads.",
         plan_investor_name: "Investor Unlimited",
@@ -702,6 +790,7 @@
         nav_how: "कैसे काम करता है",
         btn_post_idea: "आइडिया डालें",
         btn_login: "लॉगिन",
+        btn_register: "रजिस्टर करें",
         hero_badge: "0% कमीशन • सीधा फाउंडर-इन्वेस्टर कनेक्ट",
         hero_title: "जहाँ भारत के नए बिज़नेस आइडिया मिलते हैं असली इन्वेस्टर्स से",
         hero_subtitle: "बिज़नेस आइडिया की झलक फ्री में देखें। पूरा प्लान और फाउंडर का नंबर/ईमेल सिर्फ ₹99 से अनलॉक करें—बिना किसी बिचौलिए या भारी कमीशन के।",
@@ -719,7 +808,7 @@
         pricing_sub: "सिर्फ ₹99 में एक बार ट्राई करें, ₹299/महीना में अपना आइडिया पोस्ट और अपडेट करें, या ₹499/महीना में सभी आइडिया अनलॉक करें।",
         plan_trial_tag: "एक बार का ट्रायल",
         plan_trial_name: "सिंगल आइडिया अनलॉक",
-        plan_trial_desc: "सिर्फ 1 बार ट्राई करना चाहते हैं? किसी भी 1 आइडिया का पूरा प्लान और नंबर अनलॉक करें।",
+        plan_trial_desc: "सिर्फ 1 बार ट्राई करें: 1 आइडिया पोस्ट करें या 1 पूरा पिच और कांटेक्ट अनलॉक करें।",
         plan_founder_name: "फाउंडर प्रो",
         plan_founder_desc: "अपना बिज़नेस आइडिया पोस्ट करें, अपडेट करें और सीधे इन्वेस्टर लीड्स पाएँ।",
         plan_investor_name: "इन्वेस्टर अनलिमिटेड",
@@ -840,6 +929,26 @@
       }
     ];
 
+    /* ================= SUPABASE CLIENT SETUP ================= */
+    const IS_LIVE_MODE = Boolean(
+      APP_CONFIG.supabase &&
+      APP_CONFIG.supabase.url &&
+      APP_CONFIG.supabase.url.startsWith("https://") &&
+      APP_CONFIG.supabase.anonKey &&
+      APP_CONFIG.supabase.anonKey.length > 20 &&
+      window.supabase
+    );
+
+    let sb = null;
+    if (IS_LIVE_MODE) {
+      try {
+        sb = window.supabase.createClient(APP_CONFIG.supabase.url, APP_CONFIG.supabase.anonKey);
+      } catch (err) {
+        console.error("Supabase init failed:", err);
+        sb = null;
+      }
+    }
+
     function defaultState() {
       return {
         lang: "en",
@@ -850,11 +959,12 @@
         fundingFilter: "all",
         stageFilter: "all",
         sortFilter: "newest",
-        user: null, // { name, email, role }
-        plan: "free", // "free" | "founder" | "investor"
+        user: null,
+        plan: "free",
         trialCredits: 0,
         unlockedIds: [],
-        ideas: DEFAULT_IDEAS,
+        ndaAcceptedIds: [],
+        ideas: IS_LIVE_MODE ? [] : DEFAULT_IDEAS,
         messages: []
       };
     }
@@ -864,6 +974,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
+        if (IS_LIVE_MODE) {
+          return { ...defaultState(), lang: parsed.lang || "en", activeView: parsed.activeView || "discover" };
+        }
         return { ...defaultState(), ...parsed, ideas: Array.isArray(parsed.ideas) && parsed.ideas.length ? parsed.ideas : DEFAULT_IDEAS };
       } catch (e) {
         return defaultState();
@@ -874,13 +987,15 @@
     let pendingUnlockIdeaId = null;
     let pendingCheckoutPlan = "investor";
     let pendingOpenPostAfterPlan = false;
+    let authMode = "login";
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Ignore storage errors in restricted environments
-      }
+        const payload = IS_LIVE_MODE
+          ? { lang: state.lang, activeView: state.activeView }
+          : state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
     }
 
     function formatINR(num) {
@@ -912,12 +1027,15 @@
     function isIdeaUnlocked(idea) {
       if (state.plan === "investor") return true;
       if (state.unlockedIds.includes(idea.id)) return true;
-      if (state.user && idea.ownerEmail === state.user.email) return true;
+      if (state.user) {
+        if (idea.ownerId && state.user.id && idea.ownerId === state.user.id) return true;
+        if (idea.ownerEmail && state.user.email && idea.ownerEmail === state.user.email) return true;
+      }
       return false;
     }
 
     function canPostIdeas() {
-      return state.plan === "founder" || state.plan === "investor";
+      return state.plan === "founder" || state.plan === "investor" || (Number(state.trialCredits) || 0) > 0;
     }
 
     function showToast(msg, type = "info") {
@@ -932,9 +1050,143 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 animate-fade-in ${colors[type] || colors.info}`;
       el.innerHTML = `<span>${escapeHTML(msg)}</span>`;
       c.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => el.remove(), 4000);
     }
 
+    /* ================= LIVE SUPABASE DATA FUNCTIONS ================= */
+    async function syncLiveSession() {
+      if (!sb) return;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          await loadLiveProfileAndUnlocks(session.user);
+        } else {
+          state.user = null;
+          state.plan = "free";
+          state.trialCredits = 0;
+          state.unlockedIds = [];
+          state.messages = [];
+        }
+      } catch (err) {
+        console.error("Session sync error:", err);
+      }
+    }
+
+    async function loadLiveProfileAndUnlocks(authUser) {
+      if (!sb || !authUser) return;
+      const { data: profile, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", authUser.id)
+        .maybeSingle();
+
+      if (error) console.error("Profile fetch error:", error);
+
+      if (profile) {
+        state.user = {
+          id: authUser.id,
+          name: profile.full_name || authUser.email.split("@")[0],
+          email: profile.email || authUser.email,
+          role: profile.role || "founder"
+        };
+        state.plan = profile.plan || "free";
+        state.trialCredits = Number(profile.trial_credits) || 0;
+      } else {
+        state.user = {
+          id: authUser.id,
+          name: authUser.user_metadata?.full_name || authUser.email.split("@")[0],
+          email: authUser.email,
+          role: authUser.user_metadata?.role || "founder"
+        };
+        state.plan = "free";
+        state.trialCredits = 0;
+      }
+
+      const { data: unlocks } = await sb
+        .from("idea_unlocks")
+        .select("idea_id")
+        .eq("user_id", authUser.id);
+      state.unlockedIds = Array.isArray(unlocks) ? unlocks.map(u => u.idea_id) : [];
+
+      await loadLiveMessages();
+      updateHeaderAndBadges();
+    }
+
+    async function loadLiveIdeas() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from("ideas_public")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        state.ideas = (data || []).map(row => ({
+          id: row.id,
+          ownerId: row.owner_id,
+          title: row.title,
+          category: row.category,
+          stage: row.stage,
+          askAmount: Number(row.ask_amount) || 0,
+          equity: row.equity,
+          city: row.city,
+          teaser: row.teaser,
+          kycReady: Boolean(row.kyc_ready),
+          interestCount: Number(row.interest_count) || 0,
+          createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+          fullPitch: "",
+          founderName: "",
+          phone: "",
+          email: ""
+        }));
+      } catch (err) {
+        console.error("Load live ideas error:", err);
+        showToast("Could not load ideas from Supabase. Check supabase_schema.sql and anonKey.", "error");
+      }
+      renderIdeas();
+      if (state.activeView === "dashboard") renderDashboard();
+    }
+
+    async function fetchPrivateIdeaDetails(ideaId) {
+      if (!sb) return null;
+      const { data, error } = await sb
+        .from("ideas_private")
+        .select("*")
+        .eq("idea_id", ideaId)
+        .maybeSingle();
+      if (error || !data) return null;
+      return {
+        fullPitch: data.full_pitch || "",
+        founderName: data.founder_name || "",
+        phone: data.phone || "",
+        email: data.email || ""
+      };
+    }
+
+    async function loadLiveMessages() {
+      if (!sb || !state.user?.id) return;
+      const { data, error } = await sb
+        .from("messages")
+        .select("*")
+        .or(`sender_id.eq.${state.user.id},receiver_id.eq.${state.user.id}`)
+        .order("created_at", { ascending: false });
+
+      if (error || !Array.isArray(data)) return;
+      state.messages = data.map(m => {
+        const ideaObj = state.ideas.find(i => i.id === m.idea_id);
+        return {
+          id: m.id,
+          ideaId: m.idea_id,
+          ideaTitle: ideaObj ? ideaObj.title : "Startup Idea",
+          toName: m.receiver_id === state.user.id ? "You" : "Founder",
+          fromName: m.sender_id === state.user.id ? "You" : "Investor",
+          text: m.body,
+          createdAt: m.created_at ? new Date(m.created_at).toLocaleString("en-IN") : ""
+        };
+      });
+    }
+
+    /* ================= UI & NAVIGATION ================= */
     function applyTranslations() {
       const dict = I18N[state.lang] || I18N.en;
       document.querySelectorAll("[data-i18n]").forEach(el => {
@@ -970,14 +1222,18 @@
       document.getElementById("auth-btn-label").textContent = authLabel;
       document.getElementById("btn-auth-mobile").textContent = authLabel;
 
-      const isLive = Boolean(APP_CONFIG.ysxajmniaghngfulvutv && APP_CONFIG.sb_publishable_s0z0RbQvuxTGZ1g2hkdkXA_SultWoJ1);
       const modeBadge = document.getElementById("dash-mode-badge");
       if (modeBadge) {
-        modeBadge.textContent = isLive ? "Live Cloud Mode (Supabase)" : "Demo Local Mode";
-        modeBadge.className = isLive
+        modeBadge.textContent = sb ? "Live Cloud Mode (Supabase)" : "Demo Local Mode";
+        modeBadge.className = sb
           ? "px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold"
           : "px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold";
       }
+
+      const resetBtn = document.getElementById("dash-reset-demo-btn");
+      if (resetBtn) resetBtn.classList.toggle("hidden", Boolean(sb));
+      const demoActivateBtn = document.getElementById("btn-demo-activate");
+      if (demoActivateBtn) demoActivateBtn.classList.toggle("hidden", Boolean(sb));
     }
 
     function switchView(view) {
@@ -1079,7 +1335,6 @@
 
             <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-1">${escapeHTML(idea.teaser)}</p>
 
-            <!-- Funding Metrics -->
             <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 mb-4">
               <div>
                 <div class="text-[11px] text-slate-500 font-medium">Funding Ask</div>
@@ -1091,7 +1346,6 @@
               </div>
             </div>
 
-            <!-- Contact Lock Preview -->
             <div class="rounded-xl p-3 mb-4 border ${unlocked ? "bg-emerald-50/70 border-emerald-200" : "bg-slate-50 border-slate-200"} flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-[10px] font-bold uppercase tracking-wider ${unlocked ? "text-emerald-700" : "text-amber-700"} flex items-center gap-1">
@@ -1099,14 +1353,14 @@
                   ${unlocked ? "Contact Unlocked" : "Contact Locked"}
                 </div>
                 <div class="text-xs font-semibold text-slate-800 truncate ${unlocked ? "" : "locked-blur"}">
-                  ${unlocked ? `${escapeHTML(idea.founderName)} • +91 ${escapeHTML(idea.phone)}` : `${maskPhone(idea.phone)} • ${maskEmail(idea.email)}`}
+                  ${unlocked ? (idea.phone ? `${escapeHTML(idea.founderName)} • +91 ${escapeHTML(idea.phone)}` : "Click to view private contact") : `${maskPhone(idea.phone)} • ${maskEmail(idea.email)}`}
                 </div>
               </div>
             </div>
 
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs text-slate-500 inline-flex items-center gap-1">
-                <i data-lucide="eye" class="w-3.5 h-3.5"></i> ${idea.interestCount || 12} views
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> ${idea.interestCount || 0} views
               </span>
               <button type="button" data-open-idea="${escapeHTML(idea.id)}" class="px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
                 unlocked
@@ -1127,14 +1381,28 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function openIdeaDetail(ideaId) {
+    async function openIdeaDetail(ideaId) {
       const idea = state.ideas.find(i => i.id === ideaId);
       if (!idea) return;
+
       idea.interestCount = (idea.interestCount || 0) + 1;
-      saveState();
+      if (!sb) saveState();
 
       const unlocked = isIdeaUnlocked(idea);
-      const waText = encodeURIComponent(`Hi ${idea.founderName}, I saw your startup pitch "${idea.title}" on ${APP_CONFIG.brandName} and would like to discuss funding.`);
+      let detail = {
+        fullPitch: idea.fullPitch || "",
+        founderName: idea.founderName || "",
+        phone: idea.phone || "",
+        email: idea.email || ""
+      };
+
+      if (sb && unlocked) {
+        const priv = await fetchPrivateIdeaDetails(idea.id);
+        if (priv) detail = priv;
+      }
+
+      const cleanPhone = String(detail.phone || "").replace(/\D/g, "").slice(-10);
+      const waText = encodeURIComponent(`Hi ${detail.founderName}, I saw your startup pitch "${idea.title}" on ${APP_CONFIG.brandName} and would like to discuss funding.`);
       const body = document.getElementById("modal-detail-body");
 
       body.innerHTML = `
@@ -1170,22 +1438,51 @@
           <p class="text-sm text-slate-700 leading-relaxed">${escapeHTML(idea.teaser)}</p>
         </div>
 
-        ${unlocked ? `
-          <div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5 mb-2">
-              <i data-lucide="unlock" class="w-4 h-4"></i> Full Business Pitch (Unlocked)
+        ${unlocked && detail.fullPitch ? `
+          ${!state.ndaAcceptedIds?.includes(idea.id) ? `
+          <div class="mb-5 p-5 rounded-2xl bg-slate-50 border-2 border-indigo-200">
+            <div class="flex items-center gap-2 text-indigo-800 font-bold text-sm mb-2">
+              <i data-lucide="file-signature" class="w-4 h-4"></i>
+              ${state.lang === "hi" ? "नॉन-डिस्क्लोज़र एग्रीमेंट (NDA)" : "Non-Disclosure Agreement (NDA)"}
             </div>
-            <p class="text-sm text-slate-800 leading-relaxed">${escapeHTML(idea.fullPitch)}</p>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+              ${state.lang === "hi"
+                ? "आप सहमत हैं कि इस पिच की जानकारी, वित्तीय डेटा और कांटेक्ट डिटेल्स को गुप्त रखेंगे और इसका दुरुपयोग या शेयरिंग नहीं करेंगे।"
+                : "Before viewing this confidential business pitch, you agree not to copy, leak, share, or misuse the founder's idea or private contact details."}
+            </p>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-3 cursor-pointer">
+              <input type="checkbox" id="nda-accept-check" class="rounded text-indigo-600 w-4 h-4" />
+              <span>${state.lang === "hi" ? "मुझे गोपनीयता नियम स्वीकार हैं" : "I accept the confidentiality terms (NDA)"}</span>
+            </label>
+            <button type="button" id="btn-accept-nda" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              ${state.lang === "hi" ? "NDA स्वीकार करें और पिच देखें" : "Accept NDA & View Secure Pitch"}
+            </button>
           </div>
+          ` : `
+          <div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 pitch-watermark-wrap" oncontextmenu="return false;">
+            <div class="pitch-watermark-grid">${Array(15).fill("<span>" + escapeHTML("Confidential • " + (state.user ? (state.user.email || state.user.name) : "Verified Viewer")) + "</span>").join("")}</div>
+            <div class="pitch-watermark-content">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center justify-between gap-2 mb-2">
+                <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Full Business Pitch (NDA Protected)</span>
+                <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Watermarked</span>
+              </div>
+              <p class="text-sm text-slate-800 leading-relaxed">${escapeHTML(detail.fullPitch)}</p>
+              <div class="mt-3 pt-2 border-t border-emerald-200/80 text-[10px] text-emerald-800/80 flex items-center justify-between">
+                <span>Licensed to: <strong>${escapeHTML(state.user ? state.user.email : "Verified Viewer")}</strong></span>
+                <span>Protected View</span>
+              </div>
+            </div>
+          </div>
+          `}
 
           <div class="mb-5 p-4 rounded-2xl bg-white border-2 border-emerald-200">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Direct Founder Contact</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4">
-              <div><span class="text-slate-400 text-xs block">Name</span><strong class="text-slate-900">${escapeHTML(idea.founderName)}</strong></div>
-              <div><span class="text-slate-400 text-xs block">Phone / WhatsApp</span><strong class="text-slate-900">+91 ${escapeHTML(idea.phone)}</strong></div>
-              <div class="sm:col-span-2"><span class="text-slate-400 text-xs block">Email</span><strong class="text-slate-900">${escapeHTML(idea.email)}</strong></div>
+              <div><span class="text-slate-400 text-xs block">Name</span><strong class="text-slate-900">${escapeHTML(detail.founderName)}</strong></div>
+              <div><span class="text-slate-400 text-xs block">Phone / WhatsApp</span><strong class="text-slate-900">+91 ${escapeHTML(cleanPhone)}</strong></div>
+              <div class="sm:col-span-2"><span class="text-slate-400 text-xs block">Email</span><strong class="text-slate-900">${escapeHTML(detail.email)}</strong></div>
             </div>
-            <a href="https://wa.me/91${escapeHTML(String(idea.phone).replace(/\D/g, '').slice(-10))}?text=${waText}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition">
+            <a href="https://wa.me/91${escapeHTML(cleanPhone)}?text=${waText}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition">
               <i data-lucide="message-circle" class="w-4 h-4"></i> Message Founder on WhatsApp
             </a>
           </div>
@@ -1230,10 +1527,31 @@
       `;
 
       body.querySelectorAll("[data-close-modal]").forEach(b => b.addEventListener("click", () => closeModal("modal-detail")));
+      const ndaBtn = document.getElementById("btn-accept-nda");
+      if (ndaBtn) {
+        ndaBtn.addEventListener("click", () => {
+          const chk = document.getElementById("nda-accept-check");
+          if (!chk || !chk.checked) {
+            showToast(state.lang === "hi" ? "कृपया आगे बढ़ने के लिए NDA स्वीकार करें।" : "Please accept the NDA checkbox to view this pitch.", "warning");
+            return;
+          }
+          if (!Array.isArray(state.ndaAcceptedIds)) state.ndaAcceptedIds = [];
+          if (!state.ndaAcceptedIds.includes(idea.id)) state.ndaAcceptedIds.push(idea.id);
+          saveState();
+          openIdeaDetail(idea.id);
+          showToast(state.lang === "hi" ? "NDA स्वीकार हो गया — सुरक्षित पिच अनलॉक!" : "NDA accepted — watermarked pitch unlocked!", "success");
+        });
+      }
+
 
       const creditBtn = document.getElementById("btn-use-credit");
       if (creditBtn) {
         creditBtn.addEventListener("click", () => {
+          if (sb) {
+            showToast("In Live Mode, trial unlocks are verified on the server via WhatsApp / Razorpay.", "info");
+            openCheckout("trial");
+            return;
+          }
           state.trialCredits = Math.max(0, state.trialCredits - 1);
           if (!state.unlockedIds.includes(idea.id)) state.unlockedIds.push(idea.id);
           saveState();
@@ -1254,20 +1572,41 @@
 
       const msgForm = document.getElementById("detail-msg-form");
       if (msgForm) {
-        msgForm.addEventListener("submit", e => {
+        msgForm.addEventListener("submit", async e => {
           e.preventDefault();
           const text = document.getElementById("detail-msg-input").value.trim();
           if (!text) return;
-          state.messages.unshift({
-            id: "msg-" + Date.now(),
-            ideaId: idea.id,
-            ideaTitle: idea.title,
-            toName: idea.founderName,
-            fromName: state.user ? state.user.name : "Investor Guest",
-            text,
-            createdAt: new Date().toLocaleString("en-IN")
-          });
-          saveState();
+
+          if (sb) {
+            if (!state.user?.id) {
+              showToast("Please login first to send a live message.", "warning");
+              openAuthModal();
+              return;
+            }
+            const { error } = await sb.from("messages").insert({
+              idea_id: idea.id,
+              sender_id: state.user.id,
+              receiver_id: idea.ownerId,
+              body: text
+            });
+            if (error) {
+              showToast("Message failed: " + error.message, "error");
+              return;
+            }
+            await loadLiveMessages();
+          } else {
+            state.messages.unshift({
+              id: "msg-" + Date.now(),
+              ideaId: idea.id,
+              ideaTitle: idea.title,
+              toName: detail.founderName,
+              fromName: state.user ? state.user.name : "Investor Guest",
+              text,
+              createdAt: new Date().toLocaleString("en-IN")
+            });
+            saveState();
+          }
+
           document.getElementById("detail-msg-input").value = "";
           showToast("Message sent to founder! Check My Dashboard → Messages.", "success");
           updateHeaderAndBadges();
@@ -1281,7 +1620,7 @@
     function openCheckout(planKey) {
       pendingCheckoutPlan = planKey;
       const info = {
-        trial: { title: "Single Idea Unlock (Trial)", desc: "One-time payment to unlock 1 full pitch & contact", price: "₹" + APP_CONFIG.prices.trial },
+        trial: { title: "One-Time Trial (₹99)", desc: "One-time credit: Post 1 Idea OR Unlock 1 Full Pitch", price: "₹" + APP_CONFIG.prices.trial },
         founder: { title: "Founder Pro Plan", desc: "Monthly subscription to post & update your startup ideas", price: "₹" + APP_CONFIG.prices.founder + "/mo" },
         investor: { title: "Investor Unlimited Plan", desc: "Monthly unlimited unlocks across every startup pitch", price: "₹" + APP_CONFIG.prices.investor + "/mo" }
       }[planKey];
@@ -1290,14 +1629,21 @@
       document.getElementById("checkout-plan-desc").textContent = info.desc;
       document.getElementById("checkout-price").textContent = info.price;
 
-      const waMsg = encodeURIComponent(`Hi ${APP_CONFIG.brandName}, I want to pay ${info.price} for the ${info.title} and activate my account.`);
+      const userNote = state.user ? ` (Account: ${state.user.email})` : "";
+      const waMsg = encodeURIComponent(`Hi ${APP_CONFIG.brandName}, I want to pay ${info.price} for the ${info.title} and activate my account${userNote}.`);
       document.getElementById("btn-whatsapp-pay").href = `https://wa.me/${APP_CONFIG.whatsappNumber}?text=${waMsg}`;
 
+      const swTrial = document.getElementById("btn-switch-trial99");
+      if (swTrial) swTrial.classList.toggle("hidden", planKey === "trial");
       openModal("modal-checkout");
       if (window.lucide) lucide.createIcons();
     }
 
     function activatePlan(planKey, isDemo = false) {
+      if (sb) {
+        showToast("In Live Mode, plans activate after payment verification in Supabase.", "info");
+        return;
+      }
       if (planKey === "trial") {
         if (pendingUnlockIdeaId) {
           if (!state.unlockedIds.includes(pendingUnlockIdeaId)) state.unlockedIds.push(pendingUnlockIdeaId);
@@ -1334,10 +1680,15 @@
       if (state.activeView === "dashboard") renderDashboard();
     }
 
-    function openPostModal(editIdeaId = null) {
+    async function openPostModal(editIdeaId = null) {
+      if (sb && !state.user) {
+        showToast("Please login first to post or edit your startup idea.", "warning");
+        openAuthModal();
+        return;
+      }
       if (!canPostIdeas()) {
         pendingOpenPostAfterPlan = true;
-        showToast("Posting or updating ideas requires the Founder Plan (₹299/mo).", "warning");
+        showToast("To post an idea, choose the ₹99 One-Time Trial (1 post) or Founder Plan (₹299/mo).", "warning");
         openCheckout("founder");
         return;
       }
@@ -1350,6 +1701,11 @@
       if (editIdeaId) {
         const idea = state.ideas.find(i => i.id === editIdeaId);
         if (idea) {
+          let priv = { fullPitch: idea.fullPitch, founderName: idea.founderName, phone: idea.phone, email: idea.email };
+          if (sb) {
+            const loaded = await fetchPrivateIdeaDetails(idea.id);
+            if (loaded) priv = loaded;
+          }
           document.getElementById("post-modal-title").textContent = "Update Business Idea";
           document.getElementById("edit-idea-id").value = idea.id;
           document.getElementById("f-title").value = idea.title;
@@ -1359,10 +1715,10 @@
           document.getElementById("f-equity").value = idea.equity;
           document.getElementById("f-city").value = idea.city;
           document.getElementById("f-teaser").value = idea.teaser;
-          document.getElementById("f-fullpitch").value = idea.fullPitch;
-          document.getElementById("f-name").value = idea.founderName;
-          document.getElementById("f-phone").value = idea.phone;
-          document.getElementById("f-email").value = idea.email;
+          document.getElementById("f-fullpitch").value = priv.fullPitch || "";
+          document.getElementById("f-name").value = priv.founderName || "";
+          document.getElementById("f-phone").value = priv.phone || "";
+          document.getElementById("f-email").value = priv.email || "";
           document.getElementById("f-kyc").checked = Boolean(idea.kycReady);
         }
       } else if (state.user) {
@@ -1398,7 +1754,10 @@
       const userEmail = state.user ? state.user.email : "local-demo@modgildc.in";
 
       if (state.activeDashTab === "my-ideas") {
-        const mine = state.ideas.filter(i => i.ownerEmail === userEmail || i.isUserCreated);
+        const mine = sb && state.user?.id
+          ? state.ideas.filter(i => i.ownerId === state.user.id)
+          : state.ideas.filter(i => i.ownerEmail === userEmail || i.isUserCreated);
+
         if (!mine.length) {
           content.innerHTML = `
             <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
@@ -1426,11 +1785,20 @@
               </div>
             </div>`).join("")}</div>`;
           content.querySelectorAll("[data-edit-idea]").forEach(b => b.addEventListener("click", () => openPostModal(b.dataset.editIdea)));
-          content.querySelectorAll("[data-del-idea]").forEach(b => b.addEventListener("click", () => {
-            state.ideas = state.ideas.filter(i => i.id !== b.dataset.delIdea);
-            saveState();
-            renderDashboard();
-            renderIdeas();
+          content.querySelectorAll("[data-del-idea]").forEach(b => b.addEventListener("click", async () => {
+            if (sb) {
+              const { error } = await sb.from("ideas_public").delete().eq("id", b.dataset.delIdea);
+              if (error) {
+                showToast("Delete failed: " + error.message, "error");
+                return;
+              }
+              await loadLiveIdeas();
+            } else {
+              state.ideas = state.ideas.filter(i => i.id !== b.dataset.delIdea);
+              saveState();
+              renderDashboard();
+              renderIdeas();
+            }
             showToast("Idea deleted.", "info");
           }));
         }
@@ -1450,7 +1818,7 @@
             <div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm">
               <div class="text-[11px] font-bold text-emerald-700 uppercase mb-1">Unlocked</div>
               <h4 class="font-bold text-slate-900 mb-1">${escapeHTML(idea.title)}</h4>
-              <p class="text-xs text-slate-600 mb-3">+91 ${escapeHTML(idea.phone)} • ${escapeHTML(idea.email)}</p>
+              <p class="text-xs text-slate-600 mb-3">${idea.phone ? `+91 ${escapeHTML(idea.phone)} • ${escapeHTML(idea.email)}` : "Private details available inside"}</p>
               <button type="button" data-open-unlocked="${escapeHTML(idea.id)}" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Open Full Pitch</button>
             </div>`).join("")}</div>`;
           content.querySelectorAll("[data-open-unlocked]").forEach(b => b.addEventListener("click", () => openIdeaDetail(b.dataset.openUnlocked)));
@@ -1467,7 +1835,7 @@
           content.innerHTML = `<div class="space-y-3">${state.messages.map(m => `
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <div class="text-sm font-bold text-slate-900">${escapeHTML(m.ideaTitle)} <span class="font-normal text-slate-400">→ ${escapeHTML(m.toName)}</span></div>
+                <div class="text-sm font-bold text-slate-900">${escapeHTML(m.ideaTitle)} <span class="font-normal text-slate-400">• ${escapeHTML(m.fromName)} → ${escapeHTML(m.toName)}</span></div>
                 <span class="text-[11px] text-slate-400">${escapeHTML(m.createdAt)}</span>
               </div>
               <p class="text-sm text-slate-700">${escapeHTML(m.text)}</p>
@@ -1489,22 +1857,77 @@
       }
     }
 
-    function openAuthModal() {
+    function syncAuthModeUI() {
+      const isSignup = authMode === "signup";
+      document.getElementById("auth-modal-title").textContent = isSignup
+        ? `Register — ${APP_CONFIG.brandName}`
+        : `Login to ${APP_CONFIG.brandName}`;
+      document.getElementById("auth-modal-sub").textContent = isSignup
+        ? "Create your new Founder or Investor account with a password."
+        : "Sign in with your registered email and password.";
+      document.getElementById("auth-name-wrap").classList.toggle("hidden", !isSignup);
+      document.getElementById("auth-role-wrap").classList.toggle("hidden", !isSignup);
+      document.getElementById("auth-pass-wrap").classList.remove("hidden");
+      document.getElementById("auth-confirm-pass-wrap").classList.toggle("hidden", !isSignup);
+      const fpw = document.getElementById("forgot-pass-wrap"); if (fpw) fpw.classList.toggle("hidden", isSignup);
+      document.getElementById("auth-mode-tabs").classList.remove("hidden");
+      document.getElementById("auth-switch-hint").classList.remove("hidden");
+      document.getElementById("auth-name").required = isSignup;
+      document.getElementById("auth-password").required = true;
+      document.getElementById("auth-confirm-password").required = isSignup;
+
+      const loginTab = document.getElementById("auth-tab-login");
+      const signupTab = document.getElementById("auth-tab-signup");
+      loginTab.className = !isSignup
+        ? "py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition"
+        : "py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition";
+      signupTab.className = isSignup
+        ? "py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition"
+        : "py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition";
+
+      document.getElementById("auth-submit-btn").textContent = isSignup ? "Create Account" : "Login";
+      document.getElementById("auth-switch-hint").innerHTML = isSignup
+        ? `Already have an account? <button type="button" id="auth-switch-link" class="text-indigo-600 font-bold hover:underline">Login here</button>`
+        : `New here? <button type="button" id="auth-switch-link" class="text-indigo-600 font-bold hover:underline">Register now</button>`;
+
+      const switchLink = document.getElementById("auth-switch-link");
+      if (switchLink) {
+        switchLink.addEventListener("click", () => {
+          authMode = authMode === "login" ? "signup" : "login";
+          syncAuthModeUI();
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAuthModal(defaultMode = "login") {
       const logoutBtn = document.getElementById("btn-logout");
       if (state.user) {
-        document.getElementById("auth-modal-title").textContent = "Update Your Profile";
+        document.getElementById("auth-modal-title").textContent = "Your Profile";
+        document.getElementById("auth-modal-sub").textContent = "You are currently signed in.";
+        document.getElementById("auth-name-wrap").classList.remove("hidden");
+        document.getElementById("auth-role-wrap").classList.add("hidden");
+        document.getElementById("auth-pass-wrap").classList.add("hidden");
+        document.getElementById("auth-confirm-pass-wrap").classList.add("hidden");
+        document.getElementById("auth-mode-tabs").classList.add("hidden");
+        document.getElementById("auth-switch-hint").classList.add("hidden");
+        document.getElementById("auth-password").required = false;
+        document.getElementById("auth-confirm-password").required = false;
         document.getElementById("auth-name").value = state.user.name;
         document.getElementById("auth-email").value = state.user.email;
+        document.getElementById("auth-submit-btn").textContent = "Save Profile";
         logoutBtn.classList.remove("hidden");
       } else {
-        document.getElementById("auth-modal-title").textContent = `Login to ${APP_CONFIG.brandName}`;
+        authMode = defaultMode;
         document.getElementById("auth-form").reset();
         logoutBtn.classList.add("hidden");
+        syncAuthModeUI();
       }
+      document.getElementById("mobile-menu").classList.add("hidden");
       openModal("modal-auth");
     }
 
-    // ================= EVENT LISTENERS =================
+    /* ================= EVENT LISTENERS ================= */
     function bindEvents() {
       document.querySelectorAll("[data-view]").forEach(btn => {
         btn.addEventListener("click", () => switchView(btn.dataset.view));
@@ -1533,20 +1956,117 @@
       document.getElementById("hero-post-btn").addEventListener("click", () => openPostModal());
       document.getElementById("dash-new-idea-btn").addEventListener("click", () => openPostModal());
       document.getElementById("hero-explore-btn").addEventListener("click", () => {
-        document.getElementById("ideas-anchor").scrollIntoView({ behavior: "smooth" });
+        switchView("discover");
+        setTimeout(() => {
+          document.getElementById("ideas-anchor").scrollIntoView({ behavior: "smooth" });
+        }, 60);
       });
 
-      document.getElementById("btn-auth").addEventListener("click", openAuthModal);
-      document.getElementById("btn-auth-mobile").addEventListener("click", openAuthModal);
+      document.getElementById("btn-auth").addEventListener("click", () => openAuthModal("login"));
+      document.getElementById("btn-auth-mobile").addEventListener("click", () => openAuthModal("login"));
+      const regNav = document.getElementById("btn-register-nav");
+      if (regNav) regNav.addEventListener("click", () => openAuthModal("signup"));
+      const regMob = document.getElementById("btn-register-mobile");
+      if (regMob) regMob.addEventListener("click", () => openAuthModal("signup"));
+      const togglePass = document.getElementById("toggle-auth-pass");
+      if (togglePass) {
+        togglePass.addEventListener("click", () => {
+          const inp = document.getElementById("auth-password");
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+      }
+      const forgotBtn = document.getElementById("btn-forgot-password");
+      if (forgotBtn) {
+        forgotBtn.addEventListener("click", async () => {
+          const email = document.getElementById("auth-email").value.trim().toLowerCase();
+          if (!email) {
+            showToast("Please enter your Gmail / Email address first.", "warning");
+            document.getElementById("auth-email").focus();
+            return;
+          }
+          if (sb) {
+            const { error } = await sb.auth.resetPasswordForEmail(email, {
+              redirectTo: window.location.href.split("#")[0]
+            });
+            if (error) {
+              showToast("Reset failed: " + error.message, "error");
+            } else {
+              showToast("Password reset link sent to your email inbox! Check Spam too.", "success");
+            }
+          } else {
+            showToast("In Live Supabase Mode, a password reset link is emailed directly to " + email, "info");
+          }
+        });
+      }
 
-      document.getElementById("auth-form").addEventListener("submit", e => {
+      document.getElementById("auth-tab-login").addEventListener("click", () => {
+        authMode = "login";
+        syncAuthModeUI();
+      });
+      document.getElementById("auth-tab-signup").addEventListener("click", () => {
+        authMode = "signup";
+        syncAuthModeUI();
+      });
+
+      document.getElementById("auth-form").addEventListener("submit", async e => {
         e.preventDefault();
+        const name = document.getElementById("auth-name").value.trim();
+        const email = document.getElementById("auth-email").value.trim().toLowerCase();
+        const password = document.getElementById("auth-password").value;
+        const confirmPassword = document.getElementById("auth-confirm-password").value;
         const role = document.querySelector("input[name='auth-role']:checked")?.value || "founder";
-        state.user = {
-          name: document.getElementById("auth-name").value.trim(),
-          email: document.getElementById("auth-email").value.trim().toLowerCase(),
-          role
-        };
+
+        if (!state.user) {
+          if (!password || password.length < 6) {
+            showToast("Password must be at least 6 characters long.", "warning");
+            return;
+          }
+          if (authMode === "signup" && password !== confirmPassword) {
+            showToast("Passwords do not match. Please re-enter.", "error");
+            return;
+          }
+        }
+
+        if (sb && !state.user) {
+          if (authMode === "signup") {
+            const { data, error } = await sb.auth.signUp({
+              email,
+              password,
+              options: { data: { full_name: name, role } }
+            });
+            if (error) {
+              showToast("Sign up failed: " + error.message, "error");
+              return;
+            }
+            if (data?.user) {
+              await sb.from("profiles").upsert({
+                id: data.user.id,
+                full_name: name,
+                email,
+                role,
+                plan: "free",
+                trial_credits: 0
+              });
+              await loadLiveProfileAndUnlocks(data.user);
+            }
+            closeModal("modal-auth");
+            showToast("Account created! If email confirmation is ON, check your inbox.", "success");
+          } else {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+              showToast("Login failed: " + error.message, "error");
+              return;
+            }
+            await loadLiveProfileAndUnlocks(data.user);
+            closeModal("modal-auth");
+            renderIdeas();
+            if (state.activeView === "dashboard") renderDashboard();
+            showToast(`Welcome back, ${state.user.name}!`, "success");
+          }
+          return;
+        }
+
+        state.user = { name: name || state.user?.name || "User", email, role };
         saveState();
         updateHeaderAndBadges();
         closeModal("modal-auth");
@@ -1554,16 +2074,23 @@
         showToast(`Welcome, ${state.user.name}!`, "success");
       });
 
-      document.getElementById("btn-logout").addEventListener("click", () => {
+      document.getElementById("btn-logout").addEventListener("click", async () => {
+        if (sb) {
+          await sb.auth.signOut();
+          state.plan = "free";
+          state.trialCredits = 0;
+          state.unlockedIds = [];
+          state.messages = [];
+        }
         state.user = null;
         saveState();
         updateHeaderAndBadges();
         closeModal("modal-auth");
+        renderIdeas();
         if (state.activeView === "dashboard") renderDashboard();
         showToast("Logged out successfully.", "info");
       });
 
-      // Pricing buy buttons
       document.querySelectorAll("[data-buy-plan]").forEach(btn => {
         btn.addEventListener("click", () => {
           pendingUnlockIdeaId = null;
@@ -1571,6 +2098,11 @@
           openCheckout(btn.dataset.buyPlan);
         });
       });
+
+      const swTrialBtn = document.getElementById("btn-switch-trial99");
+      if (swTrialBtn) {
+        swTrialBtn.addEventListener("click", () => openCheckout("trial"));
+      }
 
       document.getElementById("btn-razorpay-pay").addEventListener("click", () => {
         const link = APP_CONFIG.razorpayLinks[pendingCheckoutPlan];
@@ -1585,7 +2117,6 @@
         activatePlan(pendingCheckoutPlan, true);
       });
 
-      // Search & filters
       document.getElementById("search-input").addEventListener("input", e => {
         state.searchQuery = e.target.value;
         renderIdeas();
@@ -1616,9 +2147,41 @@
         renderIdeas();
       });
 
-      // Post/Edit idea submit
-      document.getElementById("post-idea-form").addEventListener("submit", e => {
+      document.getElementById("post-idea-form").addEventListener("submit", async e => {
         e.preventDefault();
+        if (sb) {
+          if (!state.user?.id) {
+            closeModal("modal-post");
+            showToast("Please login first before publishing an idea.", "warning");
+            openAuthModal("login");
+            return;
+          }
+          // Fresh server-side check against Supabase profiles table
+          const { data: freshProfile } = await sb
+            .from("profiles")
+            .select("plan, trial_credits")
+            .eq("id", state.user.id)
+            .maybeSingle();
+          const activePlan = freshProfile?.plan || "free";
+          const freshCredits = Number(freshProfile?.trial_credits) || 0;
+          state.plan = activePlan;
+          state.trialCredits = freshCredits;
+          updateHeaderAndBadges();
+          const isEditingExisting = Boolean(document.getElementById("edit-idea-id").value);
+          if (!isEditingExisting && activePlan !== "founder" && activePlan !== "investor" && freshCredits <= 0) {
+            closeModal("modal-post");
+            pendingOpenPostAfterPlan = true;
+            showToast("Active ₹99 One-Time Trial or Founder (₹299/mo) plan required to publish!", "warning");
+            openCheckout("founder");
+            return;
+          }
+        } else if (!canPostIdeas()) {
+          closeModal("modal-post");
+          pendingOpenPostAfterPlan = true;
+          showToast("Active Founder (₹299/mo) subscription required to publish your idea!", "warning");
+          openCheckout("founder");
+          return;
+        }
         const editId = document.getElementById("edit-idea-id").value;
         const payload = {
           title: document.getElementById("f-title").value.trim(),
@@ -1637,27 +2200,103 @@
           isUserCreated: true
         };
 
-        if (editId) {
-          const idx = state.ideas.findIndex(i => i.id === editId);
-          if (idx !== -1) state.ideas[idx] = { ...state.ideas[idx], ...payload };
-          showToast("Startup idea updated successfully!", "success");
+        if (sb && state.user?.id) {
+          if (editId) {
+            const { error: pubErr } = await sb.from("ideas_public").update({
+              title: payload.title,
+              category: payload.category,
+              stage: payload.stage,
+              ask_amount: payload.askAmount,
+              equity: payload.equity,
+              city: payload.city,
+              teaser: payload.teaser,
+              kyc_ready: payload.kycReady,
+              updated_at: new Date().toISOString()
+            }).eq("id", editId);
+            if (pubErr) {
+              showToast("Update failed: " + pubErr.message, "error");
+              return;
+            }
+            const { error: privErr } = await sb.from("ideas_private").upsert({
+              idea_id: editId,
+              owner_id: state.user.id,
+              full_pitch: payload.fullPitch,
+              founder_name: payload.founderName,
+              phone: payload.phone,
+              email: payload.email
+            });
+            if (privErr) {
+              showToast("Private update failed: " + privErr.message, "error");
+              return;
+            }
+            showToast("Startup idea updated online!", "success");
+          } else {
+            const { data: pubData, error: pubErr } = await sb.from("ideas_public").insert({
+              owner_id: state.user.id,
+              title: payload.title,
+              category: payload.category,
+              stage: payload.stage,
+              ask_amount: payload.askAmount,
+              equity: payload.equity,
+              city: payload.city,
+              teaser: payload.teaser,
+              kyc_ready: payload.kycReady
+            }).select().single();
+            if (pubErr || !pubData) {
+              showToast("Publish failed: " + (pubErr?.message || "Check your Founder plan in Supabase."), "error");
+              return;
+            }
+            const { error: privErr } = await sb.from("ideas_private").insert({
+              idea_id: pubData.id,
+              owner_id: state.user.id,
+              full_pitch: payload.fullPitch,
+              founder_name: payload.founderName,
+              phone: payload.phone,
+              email: payload.email
+            });
+            if (privErr) {
+              showToast("Saved public teaser, private error: " + privErr.message, "error");
+              return;
+            }
+            if (state.plan !== "founder" && state.plan !== "investor" && state.trialCredits > 0) {
+              state.trialCredits = Math.max(0, state.trialCredits - 1);
+              await sb.from("profiles").update({ trial_credits: state.trialCredits }).eq("id", state.user.id);
+              updateHeaderAndBadges();
+              showToast("Idea published LIVE using your 1-time ₹99 trial credit!", "success");
+            } else {
+              showToast("Idea published LIVE to Supabase! Private contact is server-locked.", "success");
+            }
+          }
+          await loadLiveIdeas();
         } else {
-          state.ideas.unshift({
-            id: "idea-" + Date.now(),
-            ...payload,
-            interestCount: 1,
-            createdAt: Date.now()
-          });
-          showToast("Your idea is now LIVE! Contact details are locked from non-subscribers.", "success");
+          if (editId) {
+            const idx = state.ideas.findIndex(i => i.id === editId);
+            if (idx !== -1) state.ideas[idx] = { ...state.ideas[idx], ...payload };
+            showToast("Startup idea updated successfully!", "success");
+          } else {
+            state.ideas.unshift({
+              id: "idea-" + Date.now(),
+              ...payload,
+              interestCount: 1,
+              createdAt: Date.now()
+            });
+            if (state.plan !== "founder" && state.plan !== "investor" && state.trialCredits > 0) {
+              state.trialCredits = Math.max(0, state.trialCredits - 1);
+              updateHeaderAndBadges();
+              showToast("Idea published using your 1-time ₹99 trial credit! (0 left)", "success");
+            } else {
+              showToast("Your idea is now LIVE! Contact details are locked from non-subscribers.", "success");
+            }
+          }
+          saveState();
+          renderIdeas();
         }
-        saveState();
+
         closeModal("modal-post");
-        renderIdeas();
         if (state.activeView === "dashboard") renderDashboard();
         else switchView("discover");
       });
 
-      // Dashboard tabs
       document.querySelectorAll(".dash-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           state.activeDashTab = btn.dataset.dashTab;
@@ -1678,14 +2317,18 @@
       });
     }
 
-    // Init
-    (function init() {
+    (async function init() {
       applyTranslations();
       updateHeaderAndBadges();
       renderCategories();
       renderIdeas();
       bindEvents();
       switchView(state.activeView || "discover");
+
+      if (sb) {
+        await syncLiveSession();
+        await loadLiveIdeas();
+      }
       if (window.lucide) lucide.createIcons();
     })();
   </script>
