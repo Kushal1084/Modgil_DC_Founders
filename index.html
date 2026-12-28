@@ -1168,7 +1168,7 @@
         }));
       } catch (err) {
         console.error("Load live ideas error:", err);
-        showToast("Could not load ideas from Supabase. Check supabase_schema.sql and anonKey.", "error");
+        showToast("Supabase Error: " + (err && err.message ? err.message : String(err)), "error");
       }
       renderIdeas();
       if (state.activeView === "dashboard") renderDashboard();
