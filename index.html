@@ -175,6 +175,10 @@
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
               <span data-i18n="hero_badge">Zero Commission • Direct Founder-Investor Connect</span>
             </div>
+            <div id="free-launch-banner" class="hidden mb-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs sm:text-sm font-bold shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+              <span id="free-launch-text">Launch Offer: First 10 Ideas Post FREE!</span>
+            </div>
             <h1 class="hero-title text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4" data-i18n="hero_title">
               Where India's Bold Startup Ideas Meet Real Investors
             </h1>
@@ -732,6 +736,7 @@
        ===================================================================== */
     const APP_CONFIG = {
       brandName: "Modgil DC Founders",
+      freeLaunchLimit: 10, // First 10 startup ideas are FREE to post!
       whatsappNumber: "918091217265", // +91 8091217265
       prices: {
         trial: 99,      // One-time unlock of 1 idea
@@ -1034,8 +1039,30 @@
       return false;
     }
 
+    function getFreeSlotsLeft() {
+      const limit = Number(APP_CONFIG.freeLaunchLimit) || 0;
+      return Math.max(0, limit - (state.ideas?.length || 0));
+    }
+
     function canPostIdeas() {
+      if (getFreeSlotsLeft() > 0) return true;
       return state.plan === "founder" || state.plan === "investor" || (Number(state.trialCredits) || 0) > 0;
+    }
+
+    function updateFreeLaunchBanner() {
+      const banner = document.getElementById("free-launch-banner");
+      const textEl = document.getElementById("free-launch-text");
+      if (!banner || !textEl) return;
+      const left = getFreeSlotsLeft();
+      if (left > 0) {
+        banner.classList.remove("hidden");
+        const limit = Number(APP_CONFIG.freeLaunchLimit) || 10;
+        textEl.textContent = state.lang === "hi"
+          ? `लॉन्च ऑफर: पहले ${limit} आइडिया बिल्कुल फ्री पोस्ट करें! (${left} फ्री स्लॉट बाकी)`
+          : `Launch Offer: First ${limit} Ideas Post FREE! (${left} free slot${left === 1 ? "" : "s"} left)`;
+      } else {
+        banner.classList.add("hidden");
+      }
     }
 
     function showToast(msg, type = "info") {
@@ -1194,6 +1221,7 @@
         if (dict[key]) el.textContent = dict[key];
       });
       document.getElementById("lang-toggle").textContent = state.lang === "en" ? "हिंदी" : "English";
+      updateFreeLaunchBanner();
     }
 
     function updateHeaderAndBadges() {
@@ -1299,6 +1327,7 @@
     function renderIdeas() {
       const totalAsk = state.ideas.reduce((sum, i) => sum + (Number(i.askAmount) || 0), 0);
       document.getElementById("stat-total-ideas").textContent = state.ideas.length;
+      updateFreeLaunchBanner();
       document.getElementById("stat-total-ask").textContent = formatINR(totalAsk);
 
       const list = getFilteredIdeas();
@@ -1696,7 +1725,10 @@
       const form = document.getElementById("post-idea-form");
       form.reset();
       document.getElementById("edit-idea-id").value = "";
-      document.getElementById("post-modal-title").textContent = "Post Your Business Idea";
+      const freeLeft = getFreeSlotsLeft();
+      document.getElementById("post-modal-title").textContent = freeLeft > 0
+        ? `Post Your Idea FREE (${freeLeft} launch slot${freeLeft === 1 ? "" : "s"} left)`
+        : "Post Your Business Idea";
 
       if (editIdeaId) {
         const idea = state.ideas.find(i => i.id === editIdeaId);
@@ -2168,7 +2200,11 @@
           state.trialCredits = freshCredits;
           updateHeaderAndBadges();
           const isEditingExisting = Boolean(document.getElementById("edit-idea-id").value);
-          if (!isEditingExisting && activePlan !== "founder" && activePlan !== "investor" && freshCredits <= 0) {
+          const { count: totalIdeasCount } = await sb
+            .from("ideas_public")
+            .select("id", { count: "exact", head: true });
+          const liveFreeSlotsLeft = Math.max(0, (Number(APP_CONFIG.freeLaunchLimit) || 0) - (Number(totalIdeasCount) || 0));
+          if (!isEditingExisting && liveFreeSlotsLeft <= 0 && activePlan !== "founder" && activePlan !== "investor" && freshCredits <= 0) {
             closeModal("modal-post");
             pendingOpenPostAfterPlan = true;
             showToast("Active ₹99 One-Time Trial or Founder (₹299/mo) plan required to publish!", "warning");
@@ -2258,7 +2294,9 @@
               showToast("Saved public teaser, private error: " + privErr.message, "error");
               return;
             }
-            if (state.plan !== "founder" && state.plan !== "investor" && state.trialCredits > 0) {
+            if (liveFreeSlotsLeft > 0) {
+              showToast(`Idea published FREE under the Launch Offer! (${Math.max(0, liveFreeSlotsLeft - 1)} free slot(s) left)`, "success");
+            } else if (state.plan !== "founder" && state.plan !== "investor" && state.trialCredits > 0) {
               state.trialCredits = Math.max(0, state.trialCredits - 1);
               await sb.from("profiles").update({ trial_credits: state.trialCredits }).eq("id", state.user.id);
               updateHeaderAndBadges();
@@ -2280,7 +2318,9 @@
               interestCount: 1,
               createdAt: Date.now()
             });
-            if (state.plan !== "founder" && state.plan !== "investor" && state.trialCredits > 0) {
+            if (getFreeSlotsLeft() > 0) {
+              showToast(`Idea published FREE under the Launch Offer! (${Math.max(0, getFreeSlotsLeft() - 1)} free slot(s) left)`, "success");
+            } else if (state.plan !== "founder" && state.plan !== "investor" && state.trialCredits > 0) {
               state.trialCredits = Math.max(0, state.trialCredits - 1);
               updateHeaderAndBadges();
               showToast("Idea published using your 1-time ₹99 trial credit! (0 left)", "success");
