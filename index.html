@@ -548,10 +548,10 @@
       </div>
 
       <div class="space-y-3">
-        <!-- Razorpay Live / Notice -->
-        <button type="button" id="btn-razorpay-pay" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+        <!-- Cashfree Live / Notice -->
+        <button type="button" id="btn-cashfree-pay" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="credit-card" class="w-4 h-4"></i>
-          Pay with UPI / Card (Razorpay)
+          Pay with UPI / Card (Cashfree)
         </button>
 
         <!-- Direct WhatsApp UPI Activation -->
@@ -576,7 +576,7 @@
           Activate Instantly (Test Demo Unlock)
         </button>
         <p class="text-[11px] text-slate-400 text-center leading-snug">
-          Note: Once you connect your Razorpay link &amp; Supabase keys in <code>APP_CONFIG</code>, live online payments &amp; server-side locking turn on automatically.
+          Note: Once you connect your Cashfree links &amp; Supabase keys in <code>APP_CONFIG</code>, live online payments &amp; server-side locking turn on automatically.
         </p>
       </div>
     </div>
@@ -731,7 +731,7 @@
     /* =====================================================================
        APP_CONFIG — OWNER SETTINGS (CHANGE THESE WHEN YOU GO LIVE)
        1. Brand Name, WhatsApp Number, Plan Prices
-       2. Optional Razorpay Payment Links (from dashboard.razorpay.com)
+       2. Cashfree Payment Links (from merchant.cashfree.com)
        3. Supabase URL & Anon Public Key (from Supabase -> Project Settings -> API)
        ===================================================================== */
     const APP_CONFIG = {
@@ -743,10 +743,10 @@
         founder: 299,   // Monthly plan to post/update ideas
         investor: 499   // Monthly unlimited unlock plan
       },
-      razorpayLinks: {
-        trial: "https://rzp.io/rzp/DSx3lAQ3",
-        founder: "https://rzp.io/rzp/TFJ8sjev",
-        investor: "https://rzp.io/rzp/r89OhWtT"
+      cashfreeLinks: {
+        trial: "https://payments.cashfree.com/links?code=8bho69bipd8g_D0R8",
+        founder: "https://payments.cashfree.com/links?code=Qbho6le91d8g_D0R8",
+        investor: "https://payments.cashfree.com/links?code=zbho6v493d8g_D0R8"
       },
       supabase: {
         url: "https://jwtajuyxpppfjclcjyzu.supabase.co",
@@ -1577,7 +1577,7 @@
       if (creditBtn) {
         creditBtn.addEventListener("click", () => {
           if (sb) {
-            showToast("In Live Mode, trial unlocks are verified on the server via WhatsApp / Razorpay.", "info");
+            showToast("In Live Mode, trial unlocks are verified on the server via WhatsApp / Cashfree.", "info");
             openCheckout("trial");
             return;
           }
@@ -2136,12 +2136,12 @@
         swTrialBtn.addEventListener("click", () => openCheckout("trial"));
       }
 
-      document.getElementById("btn-razorpay-pay").addEventListener("click", () => {
-        const link = APP_CONFIG.razorpayLinks[pendingCheckoutPlan];
+      document.getElementById("btn-cashfree-pay").addEventListener("click", () => {
+        const link = APP_CONFIG.cashfreeLinks[pendingCheckoutPlan];
         if (link && link.startsWith("https://")) {
           window.open(link, "_blank", "noopener,noreferrer");
         } else {
-          showToast("Razorpay link not configured yet. Use WhatsApp UPI or Demo Test Activate below.", "warning");
+          showToast("Cashfree link not configured yet. Use WhatsApp UPI or Demo Test Activate below.", "warning");
         }
       });
 
@@ -2181,6 +2181,7 @@
 
       document.getElementById("post-idea-form").addEventListener("submit", async e => {
         e.preventDefault();
+        let liveFreeSlotsLeft = 0;
         if (sb) {
           if (!state.user?.id) {
             closeModal("modal-post");
@@ -2203,7 +2204,7 @@
           const { count: totalIdeasCount } = await sb
             .from("ideas_public")
             .select("id", { count: "exact", head: true });
-          const liveFreeSlotsLeft = Math.max(0, (Number(APP_CONFIG.freeLaunchLimit) || 0) - (Number(totalIdeasCount) || 0));
+          liveFreeSlotsLeft = Math.max(0, (Number(APP_CONFIG.freeLaunchLimit) || 0) - (Number(totalIdeasCount) || 0));
           if (!isEditingExisting && liveFreeSlotsLeft <= 0 && activePlan !== "founder" && activePlan !== "investor" && freshCredits <= 0) {
             closeModal("modal-post");
             pendingOpenPostAfterPlan = true;
